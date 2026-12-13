@@ -1,18 +1,47 @@
-## Getting Started
+# Manajemen Stok Barang Warung (Java Thread & JDBC)
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Aplikasi desktop berbasis **Java Swing** untuk mengelola data inventaris dan stok barang warung (CRUD: *Create, Read, Update, Delete*) yang terhubung dengan database **MySQL**. Proyek ini dibuat untuk memenuhi tugas praktikum/latihan **Java Coding Practice - Thread and Database**.
 
-## Folder Structure
+## Identitas Mahasiswa
+* **Nama:** Tri Pilari Utama Sulan
+* **NIM:** F1D02510094
+* **Kelas:** D
 
-The workspace contains two folders by default, where:
+---
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Arsitektur & Konsep yang Diterapkan
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+### 1. JDBC & DAO Pattern (`DatabaseConnection.java` & `ProdukDAO.java`)
+Memisahkan logika akses database dari komponen antarmuka pengguna (GUI) agar kode lebih terstruktur dan mudah dikelola:
+* **`Connection`:** Mengelola koneksi ke database MySQL (`db_warung`) menggunakan driver `mysql-connector-j-26.10.0.jar`.
+* **`PreparedStatement`:** Digunakan pada seluruh operasi query (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) untuk mencegah celah keamanan *SQL Injection*.
+* **`ResultSet`:** Membaca hasil query `SELECT` dari database dan memetakannya ke dalam objek model `Produk`.
+* **Database Transaction (`setAutoCommit(false)`, `commit()`, `rollback()`):** Diterapkan pada operasi penulisan dan penghapusan data untuk menjamin integritas data—jika terjadi kesalahan di tengah proses, perubahan otomatis dibatalkan (*rollback*).
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+### 2. Multithreading & GUI Responsif (`MainFrame.java`)
+Menerapkan pola **`DB on a Thread -> SwingUtilities.invokeLater -> UI/GUI`**:
+* Seluruh eksekusi query database dijalankan di *background thread* terpisah (`new Thread(...)`) agar *Event Dispatch Thread* (EDT) tidak terblokir dan aplikasi tidak mengalami *freeze* (*Not Responding*).
+* Saat operasi berlangsung, tombol aksi dinonaktifkan (*disabled*) untuk mencegah klik ganda dan label status menampilkan indikator proses (`Saving...`, `Updating...`, `Deleting...`).
+* Setelah transaksi database selesai, `SwingUtilities.invokeLater()` digunakan untuk memperbarui komponen `JTable`, mengaktifkan kembali tombol, dan memperbarui label status secara *thread-safe*.
 
-## Dependency Management
+---
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## Struktur Proyek
+
+```text
+ManajemenStokWarung/
+├── lib/
+│   └── mysql-connector-j-26.10.0.jar
+├── Screenshot/
+│   ├── 1-saving.png
+│   ├── 2-hasil-simpan.png
+│   ├── 3-updating.png
+│   ├── 4-hasil-update.png
+│   ├── 5-deleting.png
+│   └── 6-hasil-hapus.png
+├── src/
+│   ├── DatabaseConnection.java
+│   ├── MainFrame.java
+│   ├── Produk.java
+│   └── ProdukDAO.java
+└── README.md
